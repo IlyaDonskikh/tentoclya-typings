@@ -7,6 +7,7 @@ export enum AIGenerationRequestAdapter {
   openrouterOpenAIGPT51Chat = "openai/gpt-5.1-chat",
   openrouterOpenAIGPT55 = "openai/gpt-5.5",
   openrouterGoogleGemini25FlashImage = "google/gemini-2.5-flash-image",
+  openrouterByteDanceSeedream50Pro = "bytedance-seed/seedream-5-0-pro",
   openrouterGoogleGemini31FlashTTSPreview = "google/gemini-3.1-flash-tts-preview",
   openrouterXAIGrokVoiceTTS10 = "x-ai/grok-voice-tts-1.0",
 }
@@ -29,8 +30,13 @@ export type AIGenerationRequestTextAdapter =
   | AIGenerationRequestDirectDeepSeekAdapter
   | AIGenerationRequestOpenRouterAdapter;
 
+export const AIGenerationRequestImageAdapters = [
+  AIGenerationRequestAdapter.openrouterGoogleGemini25FlashImage,
+  AIGenerationRequestAdapter.openrouterByteDanceSeedream50Pro,
+] as const;
+
 export type AIGenerationRequestImageAdapter =
-  AIGenerationRequestAdapter.openrouterGoogleGemini25FlashImage;
+  (typeof AIGenerationRequestImageAdapters)[number];
 
 export type AIGenerationRequestAudioAdapter =
   | AIGenerationRequestAdapter.openrouterGoogleGemini31FlashTTSPreview
@@ -159,6 +165,7 @@ export interface AIGenerationRequestImageConfig {
 }
 
 export interface AIGenerationRequestImageOutputSpec {
+  resolution?: "1K" | "1.5K" | "2K";
   imageConfig?: AIGenerationRequestImageConfig;
   image_config?: AIGenerationRequestImageConfig;
   aspectRatio?: string;
