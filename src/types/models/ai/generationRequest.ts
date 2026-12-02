@@ -9,6 +9,7 @@ export enum AIGenerationRequestAdapter {
   openrouterGoogleGemini25FlashImage = "google/gemini-2.5-flash-image",
   openrouterByteDanceSeedream50Pro = "bytedance-seed/seedream-5-0-pro",
   openrouterGoogleGemini31FlashTTSPreview = "google/gemini-3.1-flash-tts-preview",
+  openrouterGoogleGemini38FlashTTS = "google/gemini-3.8-flash-tts",
   openrouterXAIGrokVoiceTTS10 = "x-ai/grok-voice-tts-1.0",
 }
 
@@ -40,6 +41,7 @@ export type AIGenerationRequestImageAdapter =
 
 export type AIGenerationRequestAudioAdapter =
   | AIGenerationRequestAdapter.openrouterGoogleGemini31FlashTTSPreview
+  | AIGenerationRequestAdapter.openrouterGoogleGemini38FlashTTS
   | AIGenerationRequestAdapter.openrouterXAIGrokVoiceTTS10;
 
 export interface AIGenerationRequestAdapterByModality {
@@ -60,17 +62,33 @@ export interface AIGenerationRequestMessage {
 export interface AIGenerationRequestTextInput {
   messages: AIGenerationRequestMessage[];
   requestPrompt?: never;
+  turns?: never;
 }
 
 export interface AIGenerationRequestPromptInput {
   requestPrompt: string;
+  messages?: never;
+  turns?: never;
+}
+
+export interface AIGenerationRequestAudioTurn {
+  text: string;
+  voice: string;
+  instructions?: string;
+}
+
+export interface AIGenerationRequestAudioDialogueInput {
+  turns: AIGenerationRequestAudioTurn[];
+  requestPrompt?: never;
   messages?: never;
 }
 
 export interface AIGenerationRequestInputByModality {
   [AIGenerationRequestModality.text]: AIGenerationRequestTextInput;
   [AIGenerationRequestModality.image]: AIGenerationRequestPromptInput;
-  [AIGenerationRequestModality.audio]: AIGenerationRequestPromptInput;
+  [AIGenerationRequestModality.audio]:
+    | AIGenerationRequestPromptInput
+    | AIGenerationRequestAudioDialogueInput;
 }
 
 export type AIGenerationRequestInputForModality<
@@ -224,6 +242,23 @@ export interface AIGenerationRequestAudioOutputSpec {
   speed?: number;
   voice?: string;
 }
+
+export interface AIGenerationRequestAudioDialogueOutputSpec
+  extends AIGenerationRequestAudioOutputSpec {
+  responseFormat?: AIGenerationRequestAudioResponseFormat;
+  response_format?: AIGenerationRequestAudioResponseFormat;
+  voice?: never;
+}
+
+export type AIGenerationRequestAudioConfiguration =
+  | (AIGenerationRequestPromptInput & {
+      adapter: AIGenerationRequestAudioAdapter;
+      outputSpec?: AIGenerationRequestAudioOutputSpec;
+    })
+  | (AIGenerationRequestAudioDialogueInput & {
+      adapter: AIGenerationRequestAdapter.openrouterGoogleGemini38FlashTTS;
+      outputSpec?: AIGenerationRequestAudioDialogueOutputSpec;
+    });
 
 export interface AIGenerationRequestOutputSpecByModality {
   [AIGenerationRequestModality.text]: AIGenerationRequestTextOutputSpec;
