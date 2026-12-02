@@ -1,10 +1,12 @@
 import {
-  AIGenerationRequestAdapterForModality,
-  AIGenerationRequestInputForModality,
+  AIGenerationRequestAudioConfiguration,
+  AIGenerationRequestImageAdapter,
+  AIGenerationRequestImageOutputSpec,
   AIGenerationRequestModality,
-  AIGenerationRequestOutputSpecForModality,
+  AIGenerationRequestPromptInput,
   AIGenerationRequestResponseSchema,
   AIGenerationRequestTextConfiguration,
+  AIGenerationRequestTextInput,
 } from "../../models";
 
 export interface BrokerCoreGenerationRequestInitPayload<
@@ -13,14 +15,15 @@ export interface BrokerCoreGenerationRequestInitPayload<
   generationRequest: CoreGenerationRequest<M>;
 }
 
-type GenerationConfiguration<
-  M extends AIGenerationRequestModality,
-> = M extends AIGenerationRequestModality.text
-  ? AIGenerationRequestTextConfiguration
-  : {
-      adapter: AIGenerationRequestAdapterForModality<M>;
-      outputSpec?: AIGenerationRequestOutputSpecForModality<M>;
-    };
+interface GenerationPayloadByModality {
+  [AIGenerationRequestModality.text]: AIGenerationRequestTextInput &
+    AIGenerationRequestTextConfiguration;
+  [AIGenerationRequestModality.image]: AIGenerationRequestPromptInput & {
+    adapter: AIGenerationRequestImageAdapter;
+    outputSpec?: AIGenerationRequestImageOutputSpec;
+  };
+  [AIGenerationRequestModality.audio]: AIGenerationRequestAudioConfiguration;
+}
 
 export type CoreGenerationRequest<
   M extends AIGenerationRequestModality = AIGenerationRequestModality,
@@ -31,5 +34,5 @@ export type CoreGenerationRequest<
     modality: K;
     responseSchema?: AIGenerationRequestResponseSchema;
     temperature?: number;
-  } & AIGenerationRequestInputForModality<K> & GenerationConfiguration<K>;
+  } & GenerationPayloadByModality[K];
 }[M];
