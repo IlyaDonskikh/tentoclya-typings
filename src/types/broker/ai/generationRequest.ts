@@ -36,5 +36,10 @@ export interface AIGenerationArtifact {
   width?: number;
   height?: number;
   durationMS?: number;
+  /**
+   * Audio preview amplitudes for up to 256 equal time intervals in playback order.
+   * Each value is a relative amplitude encoded as an integer from 0 (silence) to 255.
+   */
+  waveform?: number[];
   metadata?: any;
 }
