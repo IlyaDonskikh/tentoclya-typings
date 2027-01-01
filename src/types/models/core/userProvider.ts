@@ -2,6 +2,7 @@ export enum CoreUserProviderName {
   telegram = "telegram",
   google = "google",
   apple = "apple",
+  x = "x",
   email = "email",
 }
 
